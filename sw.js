@@ -1,6 +1,6 @@
 /* Service worker Absensi SOC — cache kerangka aplikasi agar cepat & bisa dibuka saat sinyal buruk.
    Naikkan angka VERSI jika ingin memaksa semua perangkat memuat ulang cache. */
-const VERSI = 'soc-team-v4';
+const VERSI = 'soc-team-v6';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
