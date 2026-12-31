@@ -7183,7 +7183,7 @@ function doPost(e) {
 
     // action === 'upload' : simpan file (kartu bukti PNG / rekap PDF) ke Google Drive
     var rootFolder = DriveApp.getFolderById(data.folderId || DEFAULT_FOLDER_ID);
-    var targetFolder = rootFolder.getId() === DEFAULT_FOLDER_ID ? folderBulan_(rootFolder, data.fileName) : rootFolder;
+    var targetFolder = rootFolder.getId() === DEFAULT_FOLDER_ID ? folderBulan_(data.fileName) : rootFolder;
     if (data.subfolderPath && data.subfolderPath.length) {
       for (var i = 0; i < data.subfolderPath.length; i++) {
         var name = data.subfolderPath[i];
@@ -7214,47 +7214,37 @@ function doPost(e) {
 }
 
 /* ===== FOLDER BULANAN OTOMATIS =====
-   Folder DEFAULT_FOLDER_ID dipakai sebagai pola nama. Bulan diambil dari tanggal pada nama file (tanggal shift).
-   Folder bulan baru dicari/dibuat sejajar dengan folder pola. */
+   Bulan diambil dari tanggal pada nama file (tanggal shift), folder dicari/dibuat di dalam SS Absensi In-Out. */
+var PARENT_FOLDER_ID = '11BIQC31AY7er0k8bLsCmHiHuw-p2209p';
 var NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
-function folderBulan_(base, fileName, dry) {
+function folderBulan_(fileName, dry) {
   var y, m, x = /^[0-9]{2}([0-9]{2})([0-9]{4})_/.exec(fileName);
   if (x) { m = Number(x[1]); y = x[2]; }
   else if ((x = /([0-9]{4})-([0-9]{2})-[0-9]{2}/.exec(fileName))) { y = x[1]; m = Number(x[2]); }
   else { var now = Utilities.formatDate(new Date(), TZ, 'yyyy-M').split('-'); y = now[0]; m = Number(now[1]); }
 
-  var asal = base.getName(), nama = '', parent = base;
-  for (var i = 0; i < 12; i++) {
-    var pos = asal.toLowerCase().indexOf(NAMA_BULAN[i].toLowerCase());
-    if (pos < 0) continue;
-    var lama = asal.substr(pos, NAMA_BULAN[i].length);
-    var baru = NAMA_BULAN[m - 1];
-    if (lama === lama.toUpperCase()) baru = baru.toUpperCase();
-    nama = asal.replace(lama, baru).replace(/20[0-9]{2}/, y);
-    var awal = /^[0-9]{1,2}(?=[. _-])/.exec(nama);
-    if (awal && Number(awal[0]) === i + 1) nama = (m < 10 ? '0' : '') + m + nama.substring(awal[0].length);
-    var ps = base.getParents();
-    if (ps.hasNext()) parent = ps.next();
-    break;
-  }
-  if (!nama) nama = NAMA_BULAN[m - 1] + ' ' + y;   // nama folder pola tanpa nama bulan: buat di dalamnya
-
-  var it = parent.getFolders();
-  while (it.hasNext()) {
-    var f = it.next();
-    if (f.getName().trim().toLowerCase() === nama.trim().toLowerCase()) return f;
+  var parent = DriveApp.getFolderById(PARENT_FOLDER_ID);
+  var nama = NAMA_BULAN[m - 1] + ' ' + y;
+  var dicari = [nama];
+  if (String(y) === '2026') dicari.push(NAMA_BULAN[m - 1]);   // folder 2026 dinamai tanpa tahun
+  for (var i = 0; i < dicari.length; i++) {
+    var it = parent.getFolders();
+    while (it.hasNext()) {
+      var f = it.next();
+      if (f.getName().trim().toLowerCase() === dicari[i].toLowerCase()) return f;
+    }
   }
   if (dry) { Logger.log('Akan dibuat: "' + nama + '" di dalam "' + parent.getName() + '"'); return null; }
   return parent.createFolder(nama);
 }
 
-/* Jalankan dari editor untuk mengecek tujuan upload Januari 2027 (tidak membuat apa pun) */
+/* Jalankan dari editor untuk mengecek tujuan upload (tidak membuat apa pun) */
 function cekFolderBulan() {
-  var base = DriveApp.getFolderById(DEFAULT_FOLDER_ID);
-  Logger.log('Folder pola: ' + base.getName());
-  var f = folderBulan_(base, '01012027_CEK.png', true);
-  if (f) Logger.log('Sudah ada: "' + f.getName() + '" ' + f.getUrl());
+  ['31122026_CEK.png', '01012027_CEK.png', '01022027_CEK.png'].forEach(function (n) {
+    var f = folderBulan_(n, true);
+    if (f) Logger.log(n + ' -> "' + f.getName() + '" ' + f.getUrl());
+  });
 }
 
 /* ===== BACKUP OTOMATIS HARIAN ===== */
