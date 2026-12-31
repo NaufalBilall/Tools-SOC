@@ -1,6 +1,6 @@
 {
-  "name": "SOCTeam — Presensi & Jadwal Shift",
-  "short_name": "SOCTeam",
+  "name": "Team GSHT — Presensi & Jadwal Shift",
+  "short_name": "Team GSHT",
   "description": "Presensi, jadwal shift, dan laporan harian tim SOC",
   "start_url": "./",
   "scope": "./",
