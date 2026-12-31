@@ -4671,7 +4671,7 @@ table tbody tr:hover {
                     <div><label class="cyber-label">Prepared by (SOC L1)</label><input type="text" class="cyber-input"
                         id="d_preparedby" value="Bilal" oninput="autoUpdateFilename()"></div>
                     <div><label class="cyber-label">Reviewed by (Shift Lead / L2)</label><input type="text"
-                        class="cyber-input" id="d_reviewedby" value="Rama"></div>
+                        class="cyber-input" id="d_reviewedby" value="L2"></div>
                   </div>
                 </div>
               </div>
@@ -8435,8 +8435,11 @@ function rapikanNama_(dry) {
         currentShiftTime = '01:00 - 09:00';
       }
 
-      if (shiftSelect && (!shiftSelect.value || force)) {
+      if (shiftSelect && (!shiftSelect.dataset.auto || force)) {
+        shiftSelect.dataset.auto = '1';
         shiftSelect.value = currentShift;
+        if (shiftTimeInput) shiftTimeInput.value = currentShiftTime;
+        if (periodInput) periodInput.value = `${dateInput.value} (${currentShiftTime})`;
       }
       if (shiftTimeInput && (!shiftTimeInput.value || force)) {
         shiftTimeInput.value = currentShiftTime;
@@ -8540,6 +8543,7 @@ function rapikanNama_(dry) {
           }
         }
       } catch (e) {}
+      autoUpdateFilename();
       autoUpdateFilename();
     }
 
@@ -8722,7 +8726,7 @@ function rapikanNama_(dry) {
         issues: g('d_issues') || 'No significant operational issues observed during the shift.',
         reco: g('d_reco') || 'Continue 24/7 security monitoring and review top rule baselines.',
         preparedby: g('d_preparedby') || 'Bilal',
-        reviewedby: g('d_reviewedby') || 'Rama',
+        reviewedby: g('d_reviewedby') || 'L2',
         filename,
         stats: dailyStats || fallbackStats
       };
@@ -9214,6 +9218,8 @@ function reportMeta_() {
   const mo = d && keys[d[2].slice(0, 3).toLowerCase()];
   if (!mo) throw new Error('Format tanggal laporan harus seperti: 30 December 2026');
   m.name = `${d[1].padStart(2, '0')}${String(mo).padStart(2, '0')}${d[3]}_${getEngineerInitial(m.engineer)}_${m.shift.replace(/\s+/g, '')}_Daily-Report`;
+  const typed = v('d_filename').replace(/\.(pdf|docx)$/i, '').replace(/[\\/:*?"<>|]/g, '');
+  if (/^\d{8}_/.test(typed)) m.name = typed;
   m.stats = dailyStats;
   m.reviewed = v('d_reviewed') || (dailyStats ? dailyStats.totalEvents : '-');
   m.task = v('d_task') || taskRows.length;
